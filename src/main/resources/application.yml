@@ -127,6 +127,23 @@ app:
       # pairs, e.g. app-google=google,app-github=github. Empty (default) means
       # NO user is ever mapped, so the probe is effectively inert even if enabled.
       provider-map:       ${APP_OIDC_DEFAULT_ROLES_PROVIDER_MAP:}
+    # LocalTube download dispatcher (hugmesh-tube-bff-api#7). DEFAULT OFF — off, the
+    # tick returns before any call and the Kubernetes client bean is not created. On,
+    # every interval it starts ONE Job from the suspended tube-downloader CronJob in
+    # hugmesh-tube (the generator ships it), unless the last one is still running or
+    # tube is not installed. Calls the API server with this pod's own projected
+    # service-account token; the generator grants it exactly get cronjobs/list jobs/
+    # create jobs in hugmesh-tube.
+    tube-downloads:
+      enabled:           ${TUBE_DOWNLOADS_ENABLED:false}
+      namespace:         ${TUBE_DOWNLOADS_NAMESPACE:hugmesh-tube}
+      template-cronjob:  ${TUBE_DOWNLOADS_TEMPLATE_CRONJOB:tube-downloader}
+      interval-ms:       ${TUBE_DOWNLOADS_INTERVAL_MS:600000}
+      initial-delay-ms:  ${TUBE_DOWNLOADS_INITIAL_DELAY_MS:60000}
+      api-server:        ${TUBE_DOWNLOADS_API_SERVER:https://kubernetes.default.svc}
+      ca-file:           ${TUBE_DOWNLOADS_CA_FILE:/var/run/secrets/kubernetes.io/serviceaccount/ca.crt}
+      token-file:        ${TUBE_DOWNLOADS_TOKEN_FILE:/var/run/secrets/kubernetes.io/serviceaccount/token}
+      timeout-ms:        ${TUBE_DOWNLOADS_TIMEOUT_MS:10000}
   github:
     # Override for GitHub Enterprise installs. Public default is fine
     # for the SaaS GitHub the project ships on.

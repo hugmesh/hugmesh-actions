@@ -323,6 +323,39 @@ underlying `addUserToRole` is itself idempotent. Even fully enabled, a
 provider with no default-role map configured causes zero Casdoor
 writes. Metrics: `actions.oidc_default_roles.{applied,skipped,errors}`.
 
+### `TubeDownloadDispatchAction` — starts the LocalTube download worker
+
+> **Disabled by default (✅ shipped, off).** Gated behind
+> `app.actions.tube-downloads.enabled` (env `TUBE_DOWNLOADS_ENABLED`), **default
+> `false`**. Off, the tick returns before any call, and the `@ConditionalOnProperty`
+> `KubernetesBatchClient` bean does not exist either.
+
+LocalTube (the optional, GPU-gated tube service) queues video downloads in
+tube-bff-api. The worker that drains the queue (tube-bff-api's
+`downloader/tube_worker.py`, yt-dlp) claims a batch, downloads it onto the shared
+tube-content volume on the GPU node, reports each result and exits
+(hugmesh-tube-bff-api#7). This action is what starts it.
+
+The worker's pod is not described here. hugmesh-generator ships it as the job
+template of a **suspended** CronJob, `tube-downloader` in `hugmesh-tube`, which never
+fires on its own. Every `app.actions.tube-downloads.interval-ms` (default **10 min**)
+the action:
+
+1. reads that CronJob; when it is absent (404), tube is not installed on this mesh,
+   and the tick is skipped quietly;
+2. lists the Jobs it started (label `hugmesh.net/dispatched-by=hugmesh-actions`);
+   when one is still running, the tick is skipped, so only one batch runs at a time;
+3. otherwise creates one Job from the CronJob's job template, the way
+   `kubectl create job --from=cronjob/tube-downloader` does.
+
+The Job is owned by the CronJob, so deselecting tube (which prunes the CronJob)
+garbage-collects it. A finished Job is removed after its `ttlSecondsAfterFinished`
+(the template's, or 3600 s). Calls go to the API server with this pod's own
+projected service-account token, re-read on every call; the generator's RBAC
+allows exactly `get` on that CronJob and `list`/`create` on Jobs in
+`hugmesh-tube`. Metrics:
+`actions.tube_downloads.{dispatched,still_running,not_installed,errors}`.
+
 ## HTTP surface
 
 The only request endpoint is the registration org-admin gate. The rest of the
@@ -605,6 +638,10 @@ Prometheus is exposed at `/actuator/prometheus` (gated to
 | `actions.oidc_default_roles.applied` | counter | New users for whom OIDC-provider default roles were applied via admin-bff (default-off) |
 | `actions.oidc_default_roles.skipped` | counter | New users skipped (already seen / unmapped provider / outside lookback) |
 | `actions.oidc_default_roles.errors` | counter | OIDC default-role probe ticks / per-user applies that failed |
+| `actions.tube_downloads.dispatched` | counter | Download worker Jobs started from the `tube-downloader` template (default-off) |
+| `actions.tube_downloads.still_running` | counter | Dispatch ticks skipped because the last download Job is still running |
+| `actions.tube_downloads.not_installed` | counter | Dispatch ticks skipped because the template CronJob is absent (tube not installed) |
+| `actions.tube_downloads.errors` | counter | Dispatch ticks that failed to read the template, list Jobs or create one |
 | `actions.notify.delivered` | counter | In-app notifications freshly delivered to user-bff |
 | `actions.notify.deduped` | counter | Deliveries user-bff recognised as an already-delivered source event |
 | `actions.notify.suppressed` | counter | Deliveries user-bff suppressed per the target's category preference |
@@ -639,6 +676,9 @@ defaults in `UserNotificationClientConfig`/`RoleChangeNotifier`/
 | OIDC probe interval | `app.actions.oidc-default-roles.interval-ms` | `300000` (5 min) |
 | OIDC admin-bff base URL | `app.actions.oidc-default-roles.admin-bff-base-url` (`APP_OIDC_DEFAULT_ROLES_ADMIN_BFF_BASE_URL`) | in-cluster admin-bff DNS |
 | OIDC internal-token | `app.actions.oidc-default-roles.internal-token` (`APP_OIDC_DEFAULT_ROLES_INTERNAL_TOKEN`) | _(empty)_ — shared `X-Internal-Token` for the admin-bff first-login call |
+| Tube download dispatcher | `app.actions.tube-downloads.enabled` (`TUBE_DOWNLOADS_ENABLED`) | `false` (off → no Kubernetes call, client bean absent) |
+| Tube dispatch interval / template | `app.actions.tube-downloads.interval-ms`, `…namespace`, `…template-cronjob` | `600000` (10 min), `hugmesh-tube`, `tube-downloader` |
+| Tube dispatch API server | `app.actions.tube-downloads.api-server`, `…ca-file`, `…token-file` | `https://kubernetes.default.svc`, the pod's service-account CA and token |
 | MFA converter parity + registration step-up guard | `app.mfa.enabled`, `app.mfa.freshness-window` (ms) | `false` (off → `MFA_SATISFIED` marker never emitted and `/api/registration/**` needs `ROLE_ADMIN` alone); `600000` |
 | Federation confusable gate | `app.federation.username-check.enabled` (`APP_FEDERATION_USERNAME_CHECK_ENABLED`) | `false` |
 | Notifications v1 writer | `app.actions.notify.enabled` (`APP_ACTIONS_NOTIFY_ENABLED`) | `false` (off → `RoleChangeNotifier` is a logged no-op, nothing writes `user_notifications`) |
