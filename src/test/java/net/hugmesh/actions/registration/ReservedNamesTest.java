@@ -92,7 +92,7 @@ class ReservedNamesTest {
     @ParameterizedTest
     @ValueSource(strings = {
             "character-studio", "v1", "index.html", "favicon.ico",
-            "importmap.json", "remoteentry.json", "ai"})
+            "importmap.json", "remoteentry.json", "ai", "apple-touch-icon.png"})
     void everyCanonicalRevision4To6LabelIsReserved(String label) {
         assertThat(ReservedNames.isReserved(label)).isTrue();
         assertThat(ReservedNames.RESERVED).contains(label);
@@ -120,7 +120,7 @@ class ReservedNamesTest {
     }
 
     @Test
-    void reservedSetIsExactlyTheCanonical84Labels() {
+    void reservedSetIsExactlyTheCanonical85Labels() {
         // Guards against silent drift from the canonical reserved-prefixes.yaml
         // (and the federation/user-bff RESERVED_LABELS copies).
         // 62 -> 64: added `tube` + `games-instances-console`.
@@ -134,7 +134,8 @@ class ReservedNamesTest {
         // `games-shadows-of-the-net` (revision 9, the XR-chat/character-forge
         // track).
         // 82 -> 84: `home` + `building` (revisions 10 and 11), the Home and building service.
-        assertThat(ReservedNames.RESERVED).hasSize(84);
+        // 84 -> 85: `apple-touch-icon.png` (revision 12), a domain's own touch icon (#1587).
+        assertThat(ReservedNames.RESERVED).hasSize(85);
     }
 
     @ParameterizedTest
