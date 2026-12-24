@@ -44,7 +44,8 @@ import java.util.Set;
  *       status, support, help, social, gm, pki, vault, argocd, gitlab,
  *       registry);</li>
  *   <li>FE webroot static / module-federation manifest filenames:
- *       index.html, favicon.ico, importmap.json, remoteEntry.json;</li>
+ *       index.html, favicon.ico, importmap.json, remoteEntry.json,
+ *       apple-touch-icon.png;</li>
  *   <li>the hugmesh.games app route prefixes (derived from the games
  *       front-end nginx {@code /_remotes/<slug>/} blocks + location
  *       prefixes + the {@code <service>.hugmesh.games} subdomains):
@@ -134,6 +135,9 @@ public final class ReservedNames {
             // filename is "remoteEntry.json" — this set's match is documented
             // case-insensitive and isReserved() always lower-cases the candidate.
             "index.html", "favicon.ico", "importmap.json", "remoteentry.json",
+            // the fe-gateway route that sends a domain's own touch icon to admin-bff
+            // (canonical reserved-prefixes.yaml rev 12, hugmesh-generator#1587)
+            "apple-touch-icon.png",
             // hugmesh.GAMES app route prefixes (derived: nginx /_remotes/<slug>/
             // + location prefixes + <service>.hugmesh.games subdomains)
             "games", "play", "wasm", "wasm-fragment", "producer",
