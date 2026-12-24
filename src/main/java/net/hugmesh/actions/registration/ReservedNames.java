@@ -104,6 +104,9 @@ public final class ReservedNames {
             // served at /character-forge/** on the fe-gateway (BFF at
             // /bff/character-forge/**) — canonical reserved-prefixes.yaml rev 9
             "character-forge",
+            // home: the host shell's public page; building: the Home and building UI
+            // (/building/** on the fe-gateway) — canonical reserved-prefixes.yaml rev 10/11
+            "home", "building",
             // be-gateway route prefixes + publicly-routable homeserver surfaces
             // (_synapse: /_synapse/** Matrix Synapse-compat; media: /media/** Mastodon)
             "api", "_matrix", "matrix", "_synapse", "media", "mastodon", "pleroma",
