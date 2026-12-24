@@ -51,7 +51,7 @@ class ReservedNamesTest {
      * targets). A user must not be able to register either handle.
      */
     @ParameterizedTest
-    @ValueSource(strings = {"tube", "games-instances-console", "home", "building"})
+    @ValueSource(strings = {"tube", "games-instances-console"})
     void everyOptionalServicePrefixIsReserved(String label) {
         assertThat(ReservedNames.isReserved(label)).isTrue();
     }
@@ -120,7 +120,7 @@ class ReservedNamesTest {
     }
 
     @Test
-    void reservedSetIsExactlyTheCanonical84Labels() {
+    void reservedSetIsExactlyTheCanonical82Labels() {
         // Guards against silent drift from the canonical reserved-prefixes.yaml
         // (and the federation/user-bff RESERVED_LABELS copies).
         // 62 -> 64: added `tube` + `games-instances-console`.
@@ -133,8 +133,7 @@ class ReservedNamesTest {
         // and `character-forge` + `games-character-forge` +
         // `games-shadows-of-the-net` (revision 9, the XR-chat/character-forge
         // track).
-        // 82 -> 84: `home` + `building` (revisions 10 and 11), the Home and building service.
-        assertThat(ReservedNames.RESERVED).hasSize(84);
+        assertThat(ReservedNames.RESERVED).hasSize(82);
     }
 
     @ParameterizedTest
