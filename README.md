@@ -372,7 +372,7 @@ controller does three things:
 1. **Local reserved-username gate** (runs unconditionally). It rejects with
    `422` any username that, normalised to the vanity-subdomain DNS-label
    form, collides with a dedicated gateway route or prefix. The reserved
-   list (`ReservedNames`, currently **84 labels**, asserted by
+   list (`ReservedNames`, currently **82 labels**, asserted by
    `ReservedNamesTest`) is the canonical union
    of the fe-/be-gateway route prefixes, reserved subdomains, the
    app routes of the optional (opt-in, default-off) games service, and
@@ -381,7 +381,7 @@ controller does three things:
    `hugmesh-generator`, the route prefixes in `hugmesh-gateway`'s `CanonicalSeed`,
    and the other hand-synced copies (`hugmesh-federation-api`, and
    `hugmesh-auth-core`, which user-bff and admin-bff consume). The
-   `hugmesh-auth-core` copy asserts the same 84. This gate is defence-in-depth;
+   `hugmesh-auth-core` copy asserts the same 82. This gate is defence-in-depth;
    Casdoor's own forbidden-username policy is the source gate.
 2. **Federation confusable / availability gate** (defence-in-depth,
    **config-gated, default off**). When
@@ -447,7 +447,7 @@ relocation (admin-bff → user-bff) and the `hugmesh-auth-core`
 extraction (shared account, session, MFA and Casdoor-admin infra, consumed by
 user-bff and admin-bff only) **do not touch this repo's code**; it consumes
 neither. It shares two things: the stateless JWT→authority converter
-(`CasdoorAuthorities`, from `hugmesh-commons`) and the `ReservedNames` canonical-84
+(`CasdoorAuthorities`, from `hugmesh-commons`) and the `ReservedNames` canonical-82
 union (see [HTTP surface](#http-surface)). The SCG-5 route-namespace fix
 (`spring.cloud.gateway.routes` → `…server.webflux.routes`) does
 **not** apply either. This service is not a Spring Cloud Gateway, and its
@@ -530,7 +530,7 @@ seeder in place)*
   OAuth2-resource-server and mTLS layers above.
 - Issuer-keyed domain-scoping (canonical `CasdoorAuthorities` +
   `DomainRegistry` multi-issuer back-compat, fail-closed on unknown
-  `iss`), the reserved-username gate (canonical 84 labels, see
+  `iss`), the reserved-username gate (canonical 82 labels, see
   [HTTP surface](#http-surface)), the config-gated federation confusable gate,
   the SpringDoc/Swagger surface, and the GitLab three-stage CI pipeline
   (test → build:image → pentest).
