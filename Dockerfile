@@ -6,9 +6,7 @@
 # Stage 2: copy the jar onto a slim JRE so the runtime image stays
 # under ~200 MB.
 
-# The build stage runs on the builder's own processor: what it makes (a jar or static
-# files) is the same for every architecture. Only the final stage is per platform.
-FROM --platform=$BUILDPLATFORM eclipse-temurin:25-jdk AS build
+FROM eclipse-temurin:25-jdk AS build
 
 # PRIVATE DEPENDENCY (hugmesh-commons): this service depends on
 # net.hugmesh:hugmesh-commons, which is NOT on Maven Central. Two registry paths,
